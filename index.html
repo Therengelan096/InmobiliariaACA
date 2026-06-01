@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inmobiliaria ACA | Gestión de Catálogo y Citas</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+
+    <style>
+      :root {
+        --bg-principal: #f8f9fa;
+        --color-primario: #0f172a; /* Azul oscuro elegante */
+        --color-secundario: #3b82f6; /* Azul brillante */
+        --color-acento: #f59e0b; /* Dorado para destacar */
+      }
+      body {
+        background-color: var(--bg-principal);
+        font-family: "Outfit", sans-serif;
+      }
+
+      /* ESTILOS DE TARJETAS */
+      .hover-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
+        border: 2px solid transparent !important;
+        border-radius: 15px;
+        overflow: hidden;
+      }
+      .hover-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+      }
+      .card-seleccionada {
+        border: 3px solid var(--color-secundario) !important;
+        background-color: #eff6ff !important;
+      }
+      .card-seleccionada::after {
+        content: "✓ Seleccionado";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--color-secundario);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        animation: fadeIn 0.3s;
+      }
+      .propiedad-img {
+        height: 200px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .hover-card:hover .propiedad-img {
+        transform: scale(1.1);
+      }
+
+      /* FORMULARIO Y BOTONES */
+      .form-control {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        transition: all 0.3s ease-in-out;
+      }
+      .form-control:focus {
+        transform: scale(1.02);
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        border-color: var(--color-secundario);
+      }
+      .btn-custom {
+        border-radius: 10px;
+        transition: all 0.3s ease;
+      }
+      .btn-custom:not([disabled]):hover {
+        box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
+        transform: translateY(-3px);
+      }
+
+      /* SPINNER CARGA */
+      .spinner-custom {
+        width: 3.5rem;
+        height: 3.5rem;
+        border: 0.4em solid #e2e8f0;
+        border-top: 0.4em solid var(--color-secundario);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav
+      class="navbar navbar-expand-lg navbar-dark sticky-top shadow animate__animated animate__fadeInDown"
+      style="background-color: var(--color-primario)"
+    >
+      <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="#">INMOBILIARIA ACA</a>
+      </div>
+    </nav>
+
+    <header
+      class="text-white text-center py-5 mb-5 shadow-sm position-relative overflow-hidden"
+      style="
+        background: linear-gradient(135deg, var(--color-primario), #1e293b);
+      "
+    >
+      <div class="container animate__animated animate__zoomIn">
+        <h1 class="fw-bold font-playfair display-4 mb-3">
+          Encuentra tu Inmueble Ideal
+        </h1>
+        <p class="lead fs-4">
+          Explora nuestro catálogo exclusivo. Costo de Carpeta:
+          <span class="badge" style="background-color: var(--color-acento)"
+            >4 Bs por inmueble</span
+          >
+        </p>
+      </div>
+    </header>
+
+    <main class="container mb-5">
+      <h3
+        class="font-playfair mb-4 fw-bold animate__animated animate__fadeInLeft"
+        style="color: var(--color-primario)"
+      >
+        1. Catálogo de Inmuebles (Haz clic para ver detalles)
+      </h3>
+
+      <div class="row g-4 mb-5" id="catalogoInmuebles">
+        <!-- Inmueble 1 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.1s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C1 (Achumani)',
+                'Casa en Venta Achumani',
+                'Sector San Ramon. 5 Dorms | 3 Baños | 411 m². Precio de Venta: U$S 262.000',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.b9284692ab748bf6175bbe71626e0ec1603db2aa.jpg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.fafd8009b101fe4568de966887542ddb2ac5ee9d.jpg"
+                class="card-img-top propiedad-img"
+                alt="Casa Achumani"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C1</span>
+              <h5 class="card-title fw-bold">Casa en Venta Achumani</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 2 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.2s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C2 (Umamanta)',
+                'Casa en Venta Umamanta',
+                '4 Dorms | 3 Baños | 454 m². Precio de Venta: U$S 300.000',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.661460aa2968511340f57b64e73050fc0dc6fc0f.jpg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.8d2491fe2f8a29e48874043fa6c78c72dfe4736e.jpg"
+                class="card-img-top propiedad-img"
+                alt="Casa Umamanta"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C2</span>
+              <h5 class="card-title fw-bold">Casa en Umamanta</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 3 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.3s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C3 (Calacoto)',
+                'Depto. 2 Dormitorios Calacoto',
+                '2 Dorms | 3 Baños | 85 m². Precio de Venta: U$S 115.000 (+ U$S 50 expensas)',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.fdbec33662366b3fbdd97a70114b4c93fc74fed3.jpeg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.162722cc4d2af591ddbe57aeda75f381d0a10f22.jpeg"
+                class="card-img-top propiedad-img"
+                alt="Depto Calacoto"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C3</span>
+              <h5 class="card-title fw-bold">Depto. Calacoto</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 4 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.4s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C4 (Los Pinos)',
+                'Penthouse con Terraza y Parrillero',
+                '2 Dorms | 2 Baños | 97 m². Precio de Venta: U$S 125.000 (+ U$S 30 expensas)',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.500ea6771c94cec348fbc3a1c361f05276bab2f4.jpg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.dc44d18dde5b8b21f38249c429b529f48d0c5f21.jpg"
+                class="card-img-top propiedad-img"
+                alt="Penthouse Los Pinos"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C4</span>
+              <h5 class="card-title fw-bold">Penthouse Los Pinos</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 5 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.5s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C5 (Lomas Achumani)',
+                'Casa Lomas de Achumani',
+                'Bella casa en condominio privado. 3 Dorms | 3 Baños | 230 m². Precio: U$S 260.000',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.87221564dfb1488bcdb72fdb176157face805d37.jpeg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.fb9a7add91ce48f91a4685da6a8ea2e8d75bbd42.jpeg"
+                class="card-img-top propiedad-img"
+                alt="Lomas Achumani"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C5</span>
+              <h5 class="card-title fw-bold">Casa Lomas Achumani</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 6 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.6s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C6 (Irpavi)',
+                'Depto. en Irpavi',
+                '1 dormitorio en Suite, 2 dormitorios amplios. 3 Baños | 147 m². Precio de Venta: U$S 135.000',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.e77484332c4105e5deefec5637726040ceb17529.jpg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.676f2a4d868482fdff3ecc05ced2df88b93f5508.jpg"
+                class="card-img-top propiedad-img"
+                alt="Depto Irpavi"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C6</span>
+              <h5 class="card-title fw-bold">Depto. en Irpavi</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 7 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.7s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C7 (Cota Cota)',
+                'Inmueble Cota Cota',
+                '3 Dorms | 3 Baños | 163 m². Precio de Venta: U$S 195.000 (+ U$S 1 expensas)',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.4b3c76968d48a61feffb60d2f433b0bb755734bc.jpg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside800x600.83531c9b0fda9c8730146c838aa7288c83517922.jpg"
+                class="card-img-top propiedad-img"
+                alt="Cota Cota"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C7</span>
+              <h5 class="card-title fw-bold">Inmueble Cota Cota</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inmueble 8 -->
+        <div
+          class="col-md-3 animate__animated animate__fadeInUp"
+          style="animation-delay: 0.8s"
+        >
+          <div
+            class="card h-100 hover-card shadow-sm"
+            onclick="
+              abrirModalDetalles(
+                'C8 (Sopocachi)',
+                'Depto. A Estrenar 6 de Agosto',
+                'Av. 6 de Agosto y Calle Pinilla. 1 Dorm | 2 Baños | 60 m². Precio: U$S 130.236 (+ U$S 26 expensas)',
+                'https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.a31cac83008c8830b4a4625b24315aaa1cdfaea1.jpeg',
+              )
+            "
+          >
+            <div class="overflow-hidden">
+              <img
+                src="https://cdn4.fincaraiz.com.co/repo/img/th.outside1200x1200.f7faefba754740b6bf7763db8c6bcb26aeec01df.jpeg"
+                class="card-img-top propiedad-img"
+                alt="Depto Sopocachi"
+              />
+            </div>
+            <div class="card-body text-center">
+              <span class="badge bg-dark mb-2">Cód: C8</span>
+              <h5 class="card-title fw-bold">Depto. Sopocachi</h5>
+              <p class="text-primary fw-bold mb-0">Inspección: 4 Bs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="row justify-content-center animate__animated animate__fadeInUp"
+        style="animation-delay: 0.5s"
+      >
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-lg p-5 bg-white rounded-4">
+            <h3
+              class="text-center fw-bold mb-4"
+              style="color: var(--color-primario)"
+            >
+              2. Agenda tu Inspección
+            </h3>
+
+            <form id="formularioCitas" novalidate>
+              <input type="hidden" id="inputCasasSeleccionadas" required />
+              <input type="hidden" id="inputCantidadCasas" value="0" />
+
+              <div class="row mb-3">
+                <div class="col-md-6 mb-3 mb-md-0">
+                  <label class="form-label fw-bold">Nombre Completo</label>
+                  <input
+                    type="text"
+                    id="txtCliente"
+                    class="form-control py-2"
+                    placeholder="Ej: Anderson Cutile"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Correo Electrónico</label>
+                  <input
+                    type="email"
+                    id="txtMail"
+                    class="form-control py-2"
+                    placeholder="correo@ejemplo.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-md-6 mb-3 mb-md-0">
+                  <label class="form-label fw-bold">Celular / WhatsApp</label>
+                  <input
+                    type="tel"
+                    id="txtTelefono"
+                    class="form-control py-2"
+                    placeholder="Ej: 71234567"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Total a Cancelar</label>
+                  <div
+                    class="form-control py-2 bg-light fw-bold text-center border-0"
+                    id="boxMontoCalculado"
+                    style="color: var(--color-secundario)"
+                  >
+                    0 casas seleccionadas (0 Bs)
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3 mb-md-0">
+                  <label class="form-label fw-bold">Fecha Planificada</label>
+                  <input
+                    type="date"
+                    id="inputFecha"
+                    class="form-control py-2"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Hora Inspección</label>
+                  <input
+                    type="time"
+                    id="inputHora"
+                    class="form-control py-2"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div
+                id="seccionQR"
+                class="text-center mb-4 d-none animate__animated animate__zoomIn"
+              >
+                <div
+                  class="p-4 rounded-4"
+                  style="background-color: #f8fafc; border: 2px dashed #cbd5e1"
+                >
+                  <h5 class="fw-bold mb-3" style="color: var(--color-primario)">
+                    Escanea para pagar tu reserva
+                  </h5>
+                  <img
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=PagoInmobiliariaACA"
+                    class="img-fluid rounded shadow-sm mb-3"
+                    alt="QR Inmobiliaria ACA"
+                    style="max-width: 180px"
+                  />
+                  <p class="text-muted small mb-0">
+                    Adjunta el comprobante abajo tras realizar el pago.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label
+                  class="form-label fw-bold"
+                  style="color: var(--color-primario)"
+                  >Subir Captura del Comprobante</label
+                >
+                <input
+                  type="file"
+                  id="inputComprobante"
+                  class="form-control py-2"
+                  accept="image/*"
+                  required
+                />
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-bold"
+                  >Observaciones del Cliente</label
+                >
+                <textarea
+                  id="txtNotas"
+                  class="form-control"
+                  rows="2"
+                  placeholder="¿Algún requerimiento especial?"
+                ></textarea>
+              </div>
+
+              <button
+                id="botonEnviar"
+                type="submit"
+                class="btn btn-secondary w-100 py-3 fw-bold text-uppercase btn-custom"
+                disabled
+              >
+                Seleccione inmuebles primero
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div
+      class="modal fade"
+      id="modalDetalleInmueble"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+          <div class="row g-0">
+            <div class="col-md-6">
+              <img
+                id="modalDetalleImg"
+                src=""
+                class="img-fluid h-100"
+                style="object-fit: cover; min-height: 300px"
+                alt="Inmueble"
+              />
+            </div>
+            <div class="col-md-6 p-4 d-flex flex-column justify-content-center">
+              <h4
+                id="modalDetalleTitulo"
+                class="fw-bold mb-3"
+                style="color: var(--color-primario)"
+              ></h4>
+              <p id="modalDetalleDesc" class="text-muted mb-4"></p>
+              <div
+                class="d-flex justify-content-between align-items-center mb-4"
+              >
+                <span
+                  class="fs-5 fw-bold"
+                  style="color: var(--color-secundario)"
+                  >Inspección: 4 Bs</span
+                >
+                <span id="modalDetalleCodigo" class="badge bg-dark"></span>
+              </div>
+              <button
+                id="btnToggleSeleccion"
+                class="btn btn-primary btn-custom py-2 w-100 fw-bold"
+              >
+                Seleccionar Inmueble
+              </button>
+              <button
+                type="button"
+                class="btn btn-link text-muted mt-2 w-100"
+                data-bs-dismiss="modal"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="modalCarga"
+      data-bs-backdrop="static"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-5 border-0 shadow rounded-4">
+          <div class="d-flex justify-content-center mb-3">
+            <div class="spinner-custom"></div>
+          </div>
+          <h4 class="fw-bold" style="color: var(--color-primario)">
+            Sincronizando...
+          </h4>
+          <p class="text-muted mb-0">Guardando datos en Inmobiliaria ACA</p>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade"
+      id="modalResultado"
+      data-bs-backdrop="static"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+          <div class="modal-body text-center p-5">
+            <div id="modalIcono" class="display-1 mb-3"></div>
+            <h4 class="fw-bold mb-3" id="modalResultadoTitulo"></h4>
+            <p id="modalResultadoMensaje" class="fs-6 text-muted mb-4"></p>
+            <button
+              type="button"
+              class="btn btn-primary px-5 py-2 fw-bold rounded-pill"
+              id="btnCerrarModalRes"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // ENLACE DE CONEXIÓN
+      const APPS_SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbx46tkO15hDViFiLCeA-c3BsS-xBtjZwCl48u1ntraGwgiLSE3lOZRqdzZAG0YNs8q_/exec";
+
+      const formulario = document.getElementById("formularioCitas");
+      const botonEnviar = document.getElementById("botonEnviar");
+      const inputCasasSeleccionadas = document.getElementById(
+        "inputCasasSeleccionadas",
+      );
+      const inputCantidadCasas = document.getElementById("inputCantidadCasas");
+      const boxMontoCalculado = document.getElementById("boxMontoCalculado");
+      const inputComprobante = document.getElementById("inputComprobante");
+      const seccionQR = document.getElementById("seccionQR"); // Referencia al div del QR
+
+      const modalCarga = new bootstrap.Modal(
+        document.getElementById("modalCarga"),
+      );
+      const modalResultado = new bootstrap.Modal(
+        document.getElementById("modalResultado"),
+      );
+      const modalDetalle = new bootstrap.Modal(
+        document.getElementById("modalDetalleInmueble"),
+      );
+
+      document.getElementById("inputFecha").min = new Date()
+        .toISOString()
+        .split("T")[0];
+
+      // SET PARA MANEJAR SELECCIÓN
+      const casasElegidas = new Set();
+      let inmuebleActualEnModal = null; // Guarda temporalmente el código del modal abierto
+
+      // FUNCIÓN PARA ABRIR EL MODAL DE DETALLES
+      function abrirModalDetalles(codigo, titulo, descripcion, imagen) {
+        inmuebleActualEnModal = codigo;
+        document.getElementById("modalDetalleImg").src = imagen;
+        document.getElementById("modalDetalleTitulo").textContent = titulo;
+        document.getElementById("modalDetalleDesc").textContent = descripcion;
+        document.getElementById("modalDetalleCodigo").textContent =
+          "Cód: " + codigo;
+
+        const btnToggle = document.getElementById("btnToggleSeleccion");
+        if (casasElegidas.has(codigo)) {
+          btnToggle.textContent = "Quitar de mi selección";
+          btnToggle.classList.replace("btn-primary", "btn-danger");
+        } else {
+          btnToggle.textContent = "Añadir a mi selección";
+          btnToggle.classList.replace("btn-danger", "btn-primary");
+        }
+
+        modalDetalle.show();
+      }
+
+      // ACCIÓN DEL BOTÓN DENTRO DEL MODAL
+      document
+        .getElementById("btnToggleSeleccion")
+        .addEventListener("click", function () {
+          if (!inmuebleActualEnModal) return;
+
+          // Buscar la tarjeta física en el HTML para agregarle o quitarle la clase CSS
+          const tarjetaDom = document.querySelector(
+            `.card[onclick*="${inmuebleActualEnModal}"]`,
+          );
+
+          if (casasElegidas.has(inmuebleActualEnModal)) {
+            casasElegidas.delete(inmuebleActualEnModal);
+            if (tarjetaDom) tarjetaDom.classList.remove("card-seleccionada");
+            this.textContent = "Añadir a mi selección";
+            this.classList.replace("btn-danger", "btn-primary");
+          } else {
+            casasElegidas.add(inmuebleActualEnModal);
+            if (tarjetaDom) tarjetaDom.classList.add("card-seleccionada");
+            this.textContent = "Quitar de mi selección";
+            this.classList.replace("btn-primary", "btn-danger");
+          }
+
+          actualizarResumenFormulario();
+          setTimeout(() => modalDetalle.hide(), 300); // Cierra el modal un poco después de elegir
+        });
+
+      // FUNCIÓN PARA ACTUALIZAR TEXTOS, BOTONES Y EL QR
+      function actualizarResumenFormulario() {
+        const totalCasas = casasElegidas.size;
+        inputCantidadCasas.value = totalCasas;
+        inputCasasSeleccionadas.value = Array.from(casasElegidas).join(", ");
+
+        if (totalCasas > 0) {
+          boxMontoCalculado.textContent = `${totalCasas} seleccionadas = ${totalCasas * 4} Bs`;
+
+          // MOSTRAR QR
+          seccionQR.classList.remove("d-none");
+
+          botonEnviar.disabled = false;
+          botonEnviar.textContent = "ENVIAR REGISTRO E INSPECCIÓN";
+          botonEnviar.classList.remove("btn-secondary");
+          botonEnviar.classList.add("btn-primary");
+          botonEnviar.style.backgroundColor = "var(--color-secundario)";
+          botonEnviar.style.borderColor = "var(--color-secundario)";
+        } else {
+          boxMontoCalculado.textContent = `0 casas seleccionadas (0 Bs)`;
+
+          // OCULTAR QR
+          seccionQR.classList.add("d-none");
+
+          botonEnviar.disabled = true;
+          botonEnviar.textContent = "SELECCIONE INMUEBLES PRIMERO";
+          botonEnviar.classList.remove("btn-primary");
+          botonEnviar.classList.add("btn-secondary");
+          botonEnviar.style.backgroundColor = "";
+          botonEnviar.style.borderColor = "";
+        }
+      }
+
+      // --- ENVÍO DEL FORMULARIO ---
+      formulario.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        if (!formulario.checkValidity() || casasElegidas.size === 0) {
+          formulario.classList.add("was-validated");
+          return;
+        }
+
+        modalCarga.show();
+        const file = inputComprobante.files[0];
+        const lector = new FileReader();
+
+        lector.onload = function (evt) {
+          const rawBase64 = evt.target.result.split(",")[1];
+
+          const datosEnvio = {
+            cliente: document.getElementById("txtCliente").value,
+            mail: document.getElementById("txtMail").value,
+            telefono: document.getElementById("txtTelefono").value,
+            fechaCita: document.getElementById("inputFecha").value,
+            horaCita: document.getElementById("inputHora").value,
+            casasSeleccionadas: inputCasasSeleccionadas.value,
+            cantidadCasas: inputCantidadCasas.value,
+            notas: document.getElementById("txtNotas").value,
+            archivo: rawBase64,
+            mimeType: file.type,
+          };
+
+          fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(datosEnvio),
+          })
+            .then((res) => res.text())
+            .then((textoLimpio) => {
+              modalCarga.hide();
+              textoLimpio = textoLimpio.trim();
+
+              if (textoLimpio === "ÉXITO") {
+                document.getElementById("modalResultadoTitulo").textContent =
+                  "¡Reserva Exitosa!";
+                document.getElementById("modalIcono").innerHTML = "🎉";
+                document.getElementById("modalResultadoMensaje").innerHTML =
+                  "Tu agenda y comprobante en <b>Inmobiliaria ACA</b> fueron guardados.<br><small>Revisa tu bandeja de entrada.</small>";
+                modalResultado.show();
+              } else if (textoLimpio === "CRUCE") {
+                document.getElementById("modalResultadoTitulo").textContent =
+                  "Horario Ocupado";
+                document.getElementById("modalIcono").innerHTML = "🕒";
+                document.getElementById("modalResultadoMensaje").innerHTML =
+                  "La fecha y hora ya están reservadas.<br>Elige otro horario.";
+                modalResultado.show();
+              } else {
+                document.getElementById("modalResultadoTitulo").textContent =
+                  "Error Interno";
+                document.getElementById("modalIcono").innerHTML = "⚠️";
+                document.getElementById("modalResultadoMensaje").innerHTML =
+                  "<small class='text-danger'>" + textoLimpio + "</small>";
+                modalResultado.show();
+              }
+            })
+            .catch((err) => {
+              modalCarga.hide();
+              document.getElementById("modalResultadoTitulo").textContent =
+                "Error de Red";
+              document.getElementById("modalIcono").innerHTML = "🔌";
+              document.getElementById("modalResultadoMensaje").textContent =
+                "Revisa tu conexión a internet.";
+              modalResultado.show();
+            });
+        };
+
+        if (file) {
+          lector.readAsDataURL(file);
+        } else {
+          modalCarga.hide();
+          alert("Por favor, cargue la imagen del comprobante.");
+        }
+      });
+
+      // --- REINICIO DE INTERFAZ TRAS ÉXITO ---
+      document
+        .getElementById("btnCerrarModalRes")
+        .addEventListener("click", function () {
+          modalResultado.hide();
+          if (
+            document.getElementById("modalResultadoTitulo").textContent ===
+            "¡Reserva Exitosa!"
+          ) {
+            document
+              .querySelectorAll(".card")
+              .forEach((t) => t.classList.remove("card-seleccionada"));
+            casasElegidas.clear();
+            actualizarResumenFormulario(); // Esto oculta el QR y reinicia textos
+            formulario.reset();
+            formulario.classList.remove("was-validated");
+          }
+        });
+    </script>
+  </body>
+</html>
